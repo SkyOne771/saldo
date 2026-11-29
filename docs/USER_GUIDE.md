@@ -109,3 +109,5 @@ Shopping items are stored separately from To-do tasks. The list starts empty, in
 ## Folio investments
 
 When the server enables Folio sync, open **Investments** in Overview and select **Connect Folio**. Pair the selected Saldo profile with Folio using the private code. Saldo shows Folio’s acquisition cost, current holdings value, and the time of the latest sync. The figures update while Folio is open and can reach Saldo. Missing prices are shown as unavailable. **Disconnect** revokes the code and clears the snapshot.
+
+**Debt minus portfolio value** subtracts the latest synced holdings value from the selected profile’s current total debt. A negative result means the holdings are worth more than the debt. Use PLN as Folio’s display currency to make the comparison.

@@ -914,7 +914,7 @@ function App() {
             </section>
           )}
           {page === 'Overview' && !session.demo && (
-            <FolioOverview key={pid} profile={pid} api={api} />
+            <FolioOverview key={pid} profile={pid} debtBalance={t.balance} api={api} />
           )}
           {page === 'Overview' && (
             <>
