@@ -3898,3 +3898,21 @@ nav em {
   min-height: 44px;
   line-height: 44px;
 }
+
+.folio-overview {
+  margin-bottom: 20px;
+}
+.folio-overview dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 48px;
+}
+.folio-overview dd {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 650;
+}
+.folio-overview input {
+  display: block;
+  width: min(100%, 36rem);
+}

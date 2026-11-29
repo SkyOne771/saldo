@@ -10,6 +10,7 @@ const app = express(),
   production = process.env.NODE_ENV === 'production';
 const cookiePath = process.env.COOKIE_PATH || '/',
   secure = process.env.COOKIE_SECURE === 'true';
+const folioOrigin = process.env.FOLIO_ORIGIN ? new URL(process.env.FOLIO_ORIGIN).origin : null;
 const appOrigin = process.env.APP_ORIGIN ? new URL(process.env.APP_ORIGIN).origin : null;
 const registrationOpen = process.env.ALLOW_REGISTRATION !== 'false';
 const registrationMode = process.env.REGISTRATION_MODE === 'open' ? 'open' : 'invite';
@@ -29,6 +30,10 @@ CREATE TABLE IF NOT EXISTS rate_limits(key TEXT PRIMARY KEY,count INTEGER NOT NU
 CREATE INDEX IF NOT EXISTS rate_expiry ON rate_limits(expires);
 CREATE TABLE IF NOT EXISTS invitations(token TEXT PRIMARY KEY,email TEXT NOT NULL,expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS recovery_codes(user_id TEXT PRIMARY KEY,token TEXT NOT NULL,expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS folio_links(
+  user_id TEXT NOT NULL, profile_id TEXT NOT NULL, token TEXT UNIQUE NOT NULL,
+  snapshot TEXT, PRIMARY KEY (user_id, profile_id)
+);
 CREATE INDEX IF NOT EXISTS session_user ON sessions(user_id);`);
 const columns = new Set(
   db
@@ -126,6 +131,49 @@ app.use((req, res, next) => {
   if (!req.path.startsWith('/assets/')) res.set('Cache-Control', 'no-store');
   next();
 });
+function folioCors(req, res, next) {
+  if (!folioOrigin || req.get('Origin') !== folioOrigin)
+    return res.status(403).json({ error: 'Folio sync is unavailable for this origin.' });
+  res.vary('Origin').set({
+    'Access-Control-Allow-Origin': folioOrigin,
+    'Access-Control-Allow-Methods': 'POST',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+    'Access-Control-Allow-Private-Network': 'true',
+  });
+  next();
+}
+app.options('/api/folio/push', folioCors, (_req, res) => res.sendStatus(204));
+app.post(
+  '/api/folio/push',
+  folioCors,
+  (req, res, next) => {
+    const retry = limited(`folio-ip:${req.ip}`, 60, 60000);
+    if (retry) return throttle(res, retry);
+    const token = req.get('Authorization')?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
+    const link = token && db.prepare('SELECT * FROM folio_links WHERE token=?').get(hash(token));
+    if (!link) return res.status(401).json({ error: 'Reconnect Saldo in Folio.' });
+    req.folioLink = link;
+    next();
+  },
+  express.json({ limit: '2kb', strict: true, inflate: false }),
+  (req, res) => {
+    const { invested, portfolio, currency } = req.body || {};
+    const validAmount = (value) =>
+      value === null || (Number.isFinite(value) && value >= 0 && value <= 1e12);
+    if (!validAmount(invested) || !validAmount(portfolio) || !/^[A-Z]{3}$/.test(currency || ''))
+      return res.status(400).json({ error: 'Invalid Folio totals.' });
+    const { user_id, profile_id, token } = req.folioLink;
+    const user = db.prepare('SELECT state FROM users WHERE id=?').get(user_id);
+    if (!user || !JSON.parse(user.state).profiles.some((profile) => profile.id === profile_id))
+      return res.status(401).json({ error: 'Reconnect Saldo in Folio.' });
+    const snapshot = { invested, portfolio, currency, updatedAt: new Date().toISOString() };
+    const saved = db
+      .prepare('UPDATE folio_links SET snapshot=? WHERE token=?')
+      .run(JSON.stringify(snapshot), token);
+    if (!saved.changes) return res.status(401).json({ error: 'Reconnect Saldo in Folio.' });
+    res.json({ ok: true });
+  },
+);
 app.use('/api', (req, res, next) => {
   const retry = limited(`api:${req.ip}`, 240, 60000);
   if (retry) return throttle(res, retry);
@@ -395,6 +443,7 @@ app.post('/api/recovery/reset', async (req, res) => {
     }
     db.prepare('UPDATE users SET password=? WHERE id=?').run(password, user.id);
     db.prepare('DELETE FROM sessions WHERE user_id=?').run(user.id);
+    db.prepare('DELETE FROM folio_links WHERE user_id=?').run(user.id);
     db.exec('COMMIT');
     res.json({ ok: true });
   } catch (error) {
@@ -403,6 +452,34 @@ app.post('/api/recovery/reset', async (req, res) => {
   }
 });
 app.use('/api', csrf);
+app.get('/api/folio/:profile', (req, res) => {
+  const link = db
+    .prepare('SELECT snapshot FROM folio_links WHERE user_id=? AND profile_id=?')
+    .get(req.account.id, req.params.profile);
+  res.json({
+    enabled: !!folioOrigin && !!req.session,
+    connected: !!link,
+    snapshot: link?.snapshot ? JSON.parse(link.snapshot) : null,
+  });
+});
+app.post('/api/folio/:profile', (req, res) => {
+  if (!folioOrigin || !req.session) return res.sendStatus(403);
+  const profile = req.params.profile;
+  if (!JSON.parse(req.account.state).profiles.some((item) => item.id === profile))
+    return res.sendStatus(404);
+  if (req.body?.disconnect === true) {
+    db.prepare('DELETE FROM folio_links WHERE user_id=? AND profile_id=?').run(
+      req.account.id,
+      profile,
+    );
+    return res.json({ ok: true });
+  }
+  const token = randomBytes(32).toString('hex');
+  db.prepare(
+    'INSERT INTO folio_links(user_id,profile_id,token) VALUES(?,?,?) ON CONFLICT(user_id,profile_id) DO UPDATE SET token=excluded.token',
+  ).run(req.account.id, profile, hash(token));
+  res.json({ token });
+});
 app.post('/api/logout', (req, res) => {
   if (req.session) db.prepare('DELETE FROM sessions WHERE token=?').run(req.session.token);
   res.set(
