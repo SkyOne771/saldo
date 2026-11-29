@@ -30,9 +30,12 @@ Routes are relative to the application mount point. The auth action accepts `reg
 
 | Method | Path |
 | --- | --- |
+| POST | `/api/folio/push` |
 | GET | `/api/session` |
 | POST | `/api/auth/:action` |
 | POST | `/api/recovery/reset` |
+| GET | `/api/folio/:profile` |
+| POST | `/api/folio/:profile` |
 | POST | `/api/logout` |
 | GET | `/api/security` |
 | POST | `/api/security/revoke-others` |
@@ -50,6 +53,7 @@ Routes are relative to the application mount point. The auth action accepts `reg
 - `COOKIE_SECURE`
 - `DATA_DIR`
 - `DEMO_MODE`
+- `FOLIO_ORIGIN`
 - `HOST`
 - `MAX_ACCOUNTS`
 - `NODE_ENV`

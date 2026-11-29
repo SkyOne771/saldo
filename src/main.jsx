@@ -46,6 +46,7 @@ import {
 import DebtTracker from './DebtTracker.jsx';
 import TaskBoard from './TaskBoard.jsx';
 import ShoppingList from './ShoppingList.jsx';
+import FolioOverview from './FolioOverview.jsx';
 import SharedCarryover from './SharedCarryover.jsx';
 import ConflictRecovery from './ConflictRecovery.jsx';
 import RecoveryForm from './RecoveryForm.jsx';
@@ -911,6 +912,9 @@ function App() {
                 Set monthly income <ArrowRight size={15} />
               </button>
             </section>
+          )}
+          {page === 'Overview' && !session.demo && (
+            <FolioOverview key={pid} profile={pid} api={api} />
           )}
           {page === 'Overview' && (
             <>

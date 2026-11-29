@@ -105,3 +105,7 @@ Saved historical amounts, partners and payers are used even if the bill changes 
 Open **Shopping list** to add items, including quantities in the item name. Check an item to move it to **Purchased**, or uncheck it to put it back. Use the pencil to edit, share or delete an item.
 
 Shopping items are stored separately from To-do tasks. The list starts empty, including for accounts with existing Shopping tasks. New items use your profile’s default sharing recipients, and changes sync across the profiles you share them with.
+
+## Folio investments
+
+When the server enables Folio sync, open **Investments** in Overview and select **Connect Folio**. Pair the selected Saldo profile with Folio using the private code. Saldo shows Folio’s acquisition cost, current holdings value, and the time of the latest sync. The figures update while Folio is open and can reach Saldo. Missing prices are shown as unavailable. **Disconnect** revokes the code and clears the snapshot.
