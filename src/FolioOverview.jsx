@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { roundMoney } from './model.mjs';
 
-export default function FolioOverview({ profile, api }) {
+export default function FolioOverview({ profile, debtBalance, api }) {
   const [view, setView] = useState(null);
   const [pairing, setPairing] = useState('');
   const [error, setError] = useState('');
@@ -43,6 +44,10 @@ export default function FolioOverview({ profile, api }) {
 
   if (!view?.enabled) return null;
   const snapshot = view.snapshot;
+  const debtMinusPortfolio =
+    snapshot?.currency === 'PLN' && snapshot.portfolio !== null
+      ? roundMoney(debtBalance - roundMoney(snapshot.portfolio))
+      : null;
   const format = (value) =>
     value == null
       ? 'Unavailable'
@@ -63,7 +68,14 @@ export default function FolioOverview({ profile, api }) {
               <dt>Portfolio value</dt>
               <dd>{format(snapshot.portfolio)}</dd>
             </div>
+            <div>
+              <dt>Debt minus portfolio value</dt>
+              <dd>{format(debtMinusPortfolio)}</dd>
+            </div>
           </dl>
+          {snapshot.currency !== 'PLN' && (
+            <p>Set Folio’s display currency to PLN to compare it with your debt.</p>
+          )}
           <p>Last synced {new Date(snapshot.updatedAt).toLocaleString()}</p>
         </>
       )}
