@@ -3916,3 +3916,29 @@ nav em {
   display: block;
   width: min(100%, 36rem);
 }
+
+.debt-instalments {
+  margin-bottom: 20px;
+}
+.debt-instalments ul {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.debt-instalments li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.debt-instalments li > :first-child {
+  flex: 1 1 120px;
+  min-height: 44px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.debt-instalments li > :last-child {
+  min-height: 44px;
+}

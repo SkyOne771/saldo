@@ -486,6 +486,8 @@ export function validState(state) {
           d.original > 0 &&
           d.original >= d.balance &&
           amount(d.monthly) &&
+          (d.paidInstalments === undefined ||
+            months(d.paidInstalments, (value) => amount(value) && value > 0)) &&
           Number.isFinite(d.rate) &&
           d.rate >= 0 &&
           d.rate <= 100,

@@ -47,6 +47,7 @@ import DebtTracker from './DebtTracker.jsx';
 import TaskBoard from './TaskBoard.jsx';
 import ShoppingList from './ShoppingList.jsx';
 import FolioOverview from './FolioOverview.jsx';
+import DebtInstalments from './DebtInstalments.jsx';
 import SharedCarryover from './SharedCarryover.jsx';
 import ConflictRecovery from './ConflictRecovery.jsx';
 import RecoveryForm from './RecoveryForm.jsx';
@@ -1175,18 +1176,27 @@ function App() {
             </>
           )}
           {page === 'Recurring bills' && (
-            <BillsPanel
-              key={pid + '-recurring'}
-              sharedPage={false}
-              state={state}
-              profile={pid}
-              month={month}
-              bills={bills}
-              busy={busy}
-              mutate={mutate}
-              openAdd={openAdd}
-              paidToggle={paidToggle}
-            />
+            <>
+              <DebtInstalments
+                debts={debts}
+                month={month}
+                busy={busy}
+                mutate={mutate}
+                edit={(debt) => openAdd('debt', debt)}
+              />
+              <BillsPanel
+                key={pid + '-recurring'}
+                sharedPage={false}
+                state={state}
+                profile={pid}
+                month={month}
+                bills={bills}
+                busy={busy}
+                mutate={mutate}
+                openAdd={openAdd}
+                paidToggle={paidToggle}
+              />
+            </>
           )}
           {page === 'Shared expenses' && (
             <>
