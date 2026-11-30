@@ -18,6 +18,8 @@ Income edits take effect from the selected month onward until another change. Ea
 
 ## Bills and shared expenses
 
+**Remaining to pay** shows the selected month’s unpaid bills and debt instalments. It counts your share of shared bills, including bills removed from the list, and includes annual bills in their due month. Reimbursements are tracked separately in Shared expenses.
+
 Monthly and annual bills support due days 1–31. Short months clamp dates to their last day, including leap-year February. Annual bills contribute one twelfth of their amount to monthly provisioning and are scheduled outside their due month.
 
 Shared bills belong to their owner and one selected partner. Splits are 50/50; if a cent cannot divide evenly, the extra cent belongs to the owner. The two shares reconcile to the full amount. Payer selection and paid status apply to the chosen month.
