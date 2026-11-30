@@ -65,6 +65,7 @@ import {
   deleteProfile,
   visibleBill,
   billShare,
+  remainingRecurringPayments,
   billParticipants,
   billStatus,
   statusClass,
@@ -484,6 +485,8 @@ function App() {
   const person = state.profiles.find((p) => p.id === profile) || state.profiles[0],
     pid = person.id,
     t = totals(state, pid, month),
+    remainingPayments =
+      page === 'Recurring bills' ? remainingRecurringPayments(state, pid, month) : null,
     sharedSummary = sharedBalanceSummary(state, pid, month),
     debts = state.debts.filter((d) => d.owner === pid),
     bills = state.bills
@@ -1175,8 +1178,18 @@ function App() {
               </section>
             </>
           )}
-          {page === 'Recurring bills' && (
+          {remainingPayments && (
             <>
+              <div className="stats-grid three">
+                <Stat
+                  title="Remaining to pay"
+                  value={remainingPayments.total}
+                  icon={Wallet}
+                  color={remainingPayments.total ? 'orange' : 'green'}
+                  note={`${money(remainingPayments.bills)} zł bills · ${money(remainingPayments.instalments)} zł debt instalments`}
+                  highlight
+                />
+              </div>
               <DebtInstalments
                 debts={debts}
                 month={month}

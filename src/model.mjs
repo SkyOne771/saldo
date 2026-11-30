@@ -302,6 +302,22 @@ export function setBillSharing(state, ids, profile, shared, partnerId, month) {
     }
   }
 }
+export function remainingRecurringPayments(state, profile, month) {
+  const bills = roundMoney(
+    state.bills
+      .map((bill) => billForMonth(state, bill, month))
+      .filter((bill) => !bill.paid?.[month] && billStatus(bill, month) !== 'Scheduled')
+      .reduce((sum, bill) => sum + billShare(state, bill, profile), 0),
+  );
+  const instalments = roundMoney(
+    state.debts
+      .filter(
+        (debt) => debt.owner === profile && debt.balance > 0 && !debt.paidInstalments?.[month],
+      )
+      .reduce((sum, debt) => sum + debt.monthly, 0),
+  );
+  return { bills, instalments, total: roundMoney(bills + instalments) };
+}
 export function billStatus(bill, month, today = new Date(), profile) {
   if (bill.paid?.[month]) return 'Paid';
   if (bill.frequency === 'Yearly' && bill.dueMonth && bill.dueMonth !== Number(month.slice(5)))
